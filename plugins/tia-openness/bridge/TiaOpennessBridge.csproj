@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <TiaApiDir Condition="'$(TiaApiDir)' == ''">$(ProgramW6432)\Siemens\Automation\Portal V21\PublicAPI\V21\net48</TiaApiDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Siemens.Engineering.Base">
+      <HintPath>$(TiaApiDir)\Siemens.Engineering.Base.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.Step7">
+      <HintPath>$(TiaApiDir)\Siemens.Engineering.Step7.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckTiaOpenness" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(TiaApiDir)\Siemens.Engineering.Base.dll') Or !Exists('$(TiaApiDir)\Siemens.Engineering.Step7.dll')"
+           Text="Assemblages Openness V21 introuvables dans $(TiaApiDir). Indique le dossier net48 avec la variable TiaApiDir." />
+  </Target>
+</Project>

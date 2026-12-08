@@ -1,0 +1,39 @@
+# Dépendances locales et caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Compilation .NET et fichiers IDE
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Configuration locale et identifiants
+.env
+.env.*
+!.env.example
+.npmrc.local
+*.log
+
+# Données industrielles et sorties dérivées
+data/
+output/
+outputs/
+*.xlsx
+*.xlsm
+*.xlsb
+*.xls
+*.ap21
+*.zap21
+*.al21
+*.zal21
+*_vecteurs.json
+*_graphe*.json
+/plugins/tia-openness/pidService/PID240149.pdf
+/plugins/tia-openness/pidService/SE.pdf
+

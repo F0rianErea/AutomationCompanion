@@ -1,0 +1,17 @@
+{
+  "name": "tia-openness-codex",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "dotnet build bridge/TiaOpennessBridge.csproj -c Release"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "exceljs": "^4.4.0",
+    "zod": "3.25.76"
+  }
+}

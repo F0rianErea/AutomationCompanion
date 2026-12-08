@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tia-openness",
+  "version": "0.3.0",
+  "description": "Lire les programmes PLC, inventorier une bibliothèque globale, extraire des données de PDF et créer des blocs SCL dans TIA Portal V21.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "AutomationCompanion",
+        "shortDescription": "Un assistant pour la programmation de PLC Siemens",
+        "developerName": "Florian Dordain",
+        "category": "Productivity",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      }
+    }
+  }
+}

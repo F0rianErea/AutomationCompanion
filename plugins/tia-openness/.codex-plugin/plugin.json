@@ -1,0 +1,12 @@
+{
+  "name": "tia-openness",
+  "version": "0.3.0",
+  "description": "Lire les programmes PLC, inventorier une bibliothèque globale et créer des blocs SCL dans TIA Portal V21.",
+  "requires_local_executor": true,
+  "mcpServers": "./mcp.json",
+  "interface": {
+    "displayName": "TIA Openness",
+    "shortDescription": "Programmes PLC TIA V21",
+    "category": "Productivity"
+  }
+}
