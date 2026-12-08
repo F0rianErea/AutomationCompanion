@@ -1,5 +1,7 @@
 # AutomationCompanion
 
+[Français](README_FR.md) · [English](README_EN.md)
+
 <img src="plugins/tia-openness/assets/logo.png" alt="Logo AutomationCompanion" width="96">
 
 AutomationCompanion est un plugin MCP pour les travaux d’automatisation industrielle. Il permet de consulter des projets **Siemens TIA Portal V21**, de rechercher des instruments dans des classeurs **Excel** et d’explorer les raccordements d’un **P&ID** ou **Schéma éléctrique** sous forme d'un graphe et d'une base de connaissance.
