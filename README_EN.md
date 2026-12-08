@@ -2,6 +2,20 @@
 
 **English** · [Français](README_FR.md)
 
+## Install with an AI assistant
+
+Copy this prompt into an assistant with terminal and file access on your Windows computer, such as Codex or Claude Code. For Claude Desktop, use a local assistant to prepare the configuration. The server in this repository uses local `stdio` transport. [Codex documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code](https://code.claude.com/docs/en/mcp#option-3-add-a-local-stdio-server) · [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) · [ChatGPT connections](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+```text
+Install AutomationCompanion on my Windows computer and configure it in my local MCP client. Carry out the steps you can access.
+
+1. Reuse my clone of https://github.com/F0rianErea/AutomationCompanion.git if it exists. Otherwise, clone the repository into an accessible working directory. Read this README and follow the Installation section.
+2. Check for Node.js (22+), then run npm ci in plugins/tia-openness. If Python 3.10+ is available, create the .venv environment and install pidService/requirements.txt. Build the Siemens bridge with npm run build if TIA Portal V21, the Openness DLLs, and the .NET build tools are available. Continue installing the server if an optional requirement is missing.
+3. Configure one installation. In Codex, use either the local plugin or the direct MCP entry in this README. In Claude Code or Claude Desktop, register the local tia-openness MCP server over stdio using Node.js and the absolute path to plugins/tia-openness/server.mjs. Preserve the client's other settings and keep SCL write access disabled.
+4. Check the connection by calling hello_world. If TIA Portal is open, check the bridge using tia_list_sessions. Report the steps that succeeded, what still needs testing, and whether a restart is required.
+5. If you lack access to the terminal or local MCP client, explain what is blocking installation and provide the commands for the relevant client. Keep the server on the computer without exposing it to the internet.
+```
+
 <img src="plugins/tia-openness/assets/logo.png" alt="AutomationCompanion logo" width="96">
 
 AutomationCompanion is an MCP plugin for industrial automation. It lets you inspect **Siemens TIA Portal V21** projects, look up instruments in **Excel** workbooks, and explore connections in **P&IDs** or **electrical schematics** through a knowledge graph.
