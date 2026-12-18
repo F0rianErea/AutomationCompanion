@@ -1,5 +1,7 @@
 # AutomationCompanion
 
+**Version 0.8.8 · TIA Portal V21**
+
 [Français](README_FR.md) · [English](README_EN.md)
 
 ## Installer avec un assistant IA
@@ -18,7 +20,7 @@ Installe AutomationCompanion sur mon poste Windows et configure-le dans mon clie
 
 <img src="plugins/tia-openness/assets/logo.png" alt="Logo AutomationCompanion" width="96">
 
-AutomationCompanion est un plugin MCP pour les travaux d’automatisation industrielle. Il permet de consulter des projets **Siemens TIA Portal V21**, de rechercher des instruments dans des classeurs **Excel** et d’explorer les raccordements d’un **P&ID** ou **Schéma éléctrique** sous forme d'un graphe et d'une base de connaissance.
+AutomationCompanion est un plugin MCP local pour l’ingénierie d’automatisation industrielle : consultation et modification hors ligne de projets **Siemens TIA Portal V21**, matériel PLC/PROFINET et AML, SCL, alarmes, WinCC Unified, listes Excel, P&ID et schémas électriques sous forme de graphe de connaissances.
 
 Le serveur Node.js communique avec Codex via le transport MCP stdio. Il utilise un pont C# pour Siemens Openness, ExcelJS pour les classeurs .xlsx et des scripts Python pour les PDF et les graphes P&ID.
 
@@ -86,22 +88,29 @@ Ces variables se configurent dans la section `[mcp_servers.tia-openness-direct.e
 | `TiaApiDir` | Répertoire des DLL Siemens Openness V21 pour une installation personnalisée. Définis-le aussi lors de la compilation du pont. |
 | `TIA_BRIDGE_EXE` | Chemin d’un autre exécutable du pont Openness. |
 | `TIA_OPENNESS_LIBRARY` | Chemin absolu du fichier .al21 de la bibliothèque globale à inventorier. Pour une archive .zal21, restaure d’abord la bibliothèque dans TIA Portal. |
-| `TIA_OPENNESS_WRITE` | La valeur 1 active l’outil de création de blocs SCL. |
 
 ## Outils disponibles
 
 ### TIA Portal V21
 
-| Outil | Fonction |
-| --- | --- |
-| `tia_list_sessions` | Liste les instances TIA Portal déjà ouvertes et leurs PID. |
-| `tia_list_plcs` | Liste les automates et leurs Software Units standard. |
-| `tia_list_objects` | Liste les blocs et les types d’un automate, avec filtres et pagination. |
-| `tia_read_object` | Lit un bloc ou un type en source ou en XML SimaticML selon les formats disponibles dans Siemens. |
-| `tia_list_library_objects` | Inventorie les types, les versions et les copies maîtres de la bibliothèque globale configurée. |
-| `tia_create_scl_block` | Crée un nouveau FB ou FC SCL dans un projet hors ligne lorsque l’écriture est activée. |
+Les outils couvrent la consultation et les interventions hors ligne. Les groupes ou outils marqués `*` nécessitent `--write`. Même sans ce mode, certaines opérations génèrent des fichiers locaux (exports, plans, rapports).
 
-Commence par `tia_list_sessions`, puis utilise le PID avec `tia_list_plcs`. Récupère l’identifiant exact du bloc ou du type avec `tia_list_objects` avant de demander sa lecture. Si une source est paginée, poursuis avec `nextOffset` et vérifie que `sha256` reste identique entre les appels.
+| Domaine | Outils MCP | Fonction |
+| --- | --- | --- |
+| Sessions et diagnostic | `tia_doctor`<br>`tia_list_sessions`<br>`tia_open_project_headless`<br>`tia_close_project_headless` | Détecter TIA, diagnostiquer le pont, ouvrir et fermer un projet sans interface. |
+| Inventaire et sources PLC | `tia_list_plcs`<br>`tia_list_objects`<br>`tia_read_object`<br>`tia_read_db`<br>`tia_read_block_interface`<br>`tia_list_technology_objects`<br>`tia_read_technology_object`<br>`tia_list_tag_tables`<br>`tia_list_tags`<br>`tia_list_constants`<br>`tia_list_library_objects` | Lister les PLC, Software Units, blocs, types et membres de DB ; lire interfaces, objets technologiques, tags et constantes. |
+| Impact et revue | `tia_cross_references`<br>`tia_find_in_code`<br>`tia_export_review`<br>`tia_preview_scl_import` | Rechercher dans le code, lire les références croisées Siemens, exporter une sélection avec manifeste d’empreintes et prévisualiser les changements SCL. |
+| Édition et compilation SCL* | `tia_create_scl_block`<br>`tia_update_scl_block`<br>`tia_backup_scl_block_vci`<br>`tia_compile_scl_block` | Créer ou mettre à jour un FB/FC, sauvegarder via VCI et compiler hors ligne. La mise à jour exige l’empreinte attendue et une sauvegarde. |
+| Matériel et AML | `tia_list_devices`<br>`tia_read_device`<br>`tia_search_hardware_catalog`<br>`tia_inspect_aml`<br>`tia_export_aml`<br>`tia_preview_plc_station` | Examiner les équipements, plages d’E/S, interfaces réseau, références catalogue, structure AML et plans de station ; exporter en AML. |
+| Configuration matérielle* | `tia_create_project_headless`<br>`tia_import_aml`<br>`tia_create_plc_station`<br>`tia_connect_profinet_device`<br>`tia_create_plc_tag_table`<br>`tia_repair_disconnected_et200sp`<br>`tia_compile_plc_station` | Créer un projet sans interface ou une station PLC, importer AML, raccorder des équipements PROFINET, créer des tables de tags, réparer/réadresser les configurations ET200SP IM 155-6 PN BA prises en charge et compiler la station. |
+| Commentaires de tags PLC* | `tia_update_plc_tag_comments`<br>`tia_import_plc_tag_comments_from_excel` | Mettre à jour les commentaires existants ou importer les descriptions par adresse API depuis des onglets Excel sélectionnés, avec validation et relecture. |
+| Consultation WinCC | `tia_list_hmi_devices`<br>`tia_list_hmi_connections`<br>`tia_list_hmi_tag_tables`<br>`tia_list_hmi_tags`<br>`tia_list_hmi_screens`<br>`tia_read_hmi_screen`<br>`tia_read_hmi_script` | Lire équipements, connexions, tags, écrans et scripts d’événement Unified ; pour WinCC classique, lecture des écrans en XML lorsque prise en charge. |
+| Édition WinCC Unified* | `tia_write_hmi_screen`<br>`tia_write_hmi_tag`<br>`tia_write_hmi_script` | Créer ou modifier les éléments d’écran pris en charge (textes, boutons, champs de sortie), tags et JavaScript d’événements d’écran/bouton. |
+| Tables de visualisation | `tia_list_watch_tables`<br>`tia_read_watch_table`<br>`tia_export_watch_table`<br>`tia_preview_watch_table_import`<br>`tia_create_watch_table`*<br>`tia_import_watch_table`* | Lister, lire, exporter et prévisualiser les tables hors ligne ; création/import en mode écriture uniquement. Pas de surveillance ni de forçage en ligne. |
+| Ingénierie des alarmes | `tia_list_alarms`<br>`tia_draft_alarm`<br>`tia_validate_alarm`<br>`tia_preview_alarm`<br>`tia_create_alarm_plan`<br>`tia_report_alarm_plan` | Inventorier, rédiger, valider et prévisualiser les textes d’alarmes PLC existantes avec paramètres typés, langues, codes et valeurs d’essai ; préparer et contrôler un plan par lot. |
+| Modification des alarmes* | `tia_apply_alarm`<br>`tia_resume_alarm_plan` | Appliquer les textes révisés aux instances existantes ou reprendre un lot validé sur une copie ; sauvegarder en XLSX et vérifier. Ne crée pas de déclencheurs d’alarme. |
+
+Commence par `hello_world` puis `tia_doctor` et `tia_list_sessions`. Utilise le PID de la bonne session, le projet et les identifiants retournés par les outils d’inventaire. Pour les sources paginées, poursuis avec `nextOffset` et contrôle la stabilité de `sha256`.
 
 ### Excel
 
@@ -140,19 +149,45 @@ Exécute d’abord `extraire_vecteurs_pdf` avec `pdfPath` et `outputPath`. Pour 
 
 Les recherches de voisinage, de chemin et de connexions acceptent un filtre `network`. Le chemin exige aussi `target`. L’outil de connexions accepte un filtre `port`.
 
-## Écriture SCL
+## Skills et workflows guidés
 
-Pour activer l’outil d’écriture en configuration MCP directe, ajoute ces réglages. Si la section env existe déjà, ajoute la variable à la section existante.
+Les skills donnent à l’assistant des procédures, contrôles et critères de vérification ; elles ne sont pas des outils MCP supplémentaires.
+
+| Skill | Usage |
+| --- | --- |
+| [diagnostiquer-tia-openness](plugins/tia-openness/skills/diagnostiquer-tia-openness/SKILL.md) | Diagnostiquer le pont et les outils exposés. |
+| [modifier-scl-tia](plugins/tia-openness/skills/modifier-scl-tia/SKILL.md) | Prévisualiser, sauvegarder, modifier, compiler et relire le SCL. |
+| [evaluer-impact-plc](plugins/tia-openness/skills/evaluer-impact-plc/SKILL.md) | Évaluer les dépendances et appelants concernés. |
+| [revoir-modification-plc](plugins/tia-openness/skills/revoir-modification-plc/SKILL.md) | Revoir les exports, différences et preuves. |
+| [verifier-intervention-tia](plugins/tia-openness/skills/verifier-intervention-tia/SKILL.md) | Vérifier le périmètre et les résultats réels d’une intervention. |
+| [tester-logique-plc](plugins/tia-openness/skills/tester-logique-plc/SKILL.md) | Définir des cas de test unitaires/non-régression et utiliser un bloc de test avec PLCSIM compatible si disponible. |
+| [integrer-station-et200sp](plugins/tia-openness/skills/integrer-station-et200sp/SKILL.md) | Valider l’adressage, intégrer le matériel et importer les descriptions d’E/S depuis Excel. |
+| [executer-plan-alarmes-tia](plugins/tia-openness/skills/executer-plan-alarmes-tia/SKILL.md) | Préparer, reprendre et vérifier les lots de textes d’alarmes sur une copie. |
+| [concevoir-projet-tia-depuis-pid](plugins/tia-openness/skills/concevoir-projet-tia-depuis-pid/SKILL.md) | Planifier un projet TIA depuis les P&ID et dossiers d’ingénierie ; valider l’AML avant la réalisation PLC et IHM. |
+| [lire-projet-see-electrical](plugins/tia-openness/skills/lire-projet-see-electrical/lire-projet-see-electrical/SKILL.md) | Lire les exports SQLite stables SEE Electrical Expert sans modifier la source ; extraire folios, nomenclature, borniers, E/S et graphes. |
+
+La skill SEE Electrical utilise un script Python 3.9+ autonome en lecture seule ; elle n’édite ni le projet SEE ni le câblage. Les essais PLCSIM nécessitent un environnement compatible et une exécution réelle avant de déclarer les assertions réussies.
+
+## Modes d’accès et sécurité
+
+Le serveur direct fonctionne sans outils de modification TIA par défaut. Pour les activer, ajoute `--write` aux arguments du serveur :
 
 ```toml
-[mcp_servers.tia-openness-direct.env]
-TIA_OPENNESS_WRITE = '1'
-
-[mcp_servers.tia-openness-direct.tools.tia_create_scl_block]
-approval_mode = 'prompt'
+[mcp_servers.tia-openness-direct]
+command = 'node'
+args = ['C:\Dev\AutomationCompanion\plugins\tia-openness\server.mjs', '--write']
+cwd = 'C:\Dev\AutomationCompanion\plugins\tia-openness'
+tool_timeout_sec = 180
 ```
 
-Utilise un projet d’essai hors ligne. L’outil exige un FB ou un FC SCL complet, un nom inédit dans la cible et un adressage symbolique. Si la cible est une Software Unit, le bloc doit utiliser l’accès optimisé. TIA valide l’import en transaction. Enregistre le projet depuis TIA pour conserver la modification. Après un appel interrompu, vérifie avec `tia_list_objects` si le bloc a été créé avant de relancer.
+**Important :** le manifeste du plugin local `mcp.json` de la version 0.8.8 contient déjà `--write`. Pour une installation en lecture seule, privilégie la configuration MCP directe sans cet argument. La variable historique `TIA_OPENNESS_WRITE` n'est plus utilisée par le serveur actuel. Les autorisations du client et de TIA restent applicables.
+
+- Travaille sur une copie identifiée du projet TIA hors ligne, jamais sur une installation en production.
+- Valide le plan et les références avant une modification matérielle, SCL, WinCC ou d’alarmes. Les fonctions de prévisualisation ne remplacent pas la compilation Siemens.
+- Pour SCL, utilise la source complète d’un FB/FC, l’identifiant exact, une empreinte actuelle et une sauvegarde VCI pour une mise à jour ; dans une Software Unit, utilise l’accès optimisé.
+- Pour les alarmes, conserve les déclencheurs et champs existants ; vérifie les codes, langues et sauvegardes. Le plan de lot peut sauvegarder la copie progressivement.
+- Enregistre explicitement les changements lorsque l’outil ne le fait pas ; utilise `tia_close_project_headless` avec `save: true` pour une session gérée par le pont, puis rouvre et relis. Après interruption, vérifie l’état avant toute reprise.
+- Aucun téléchargement sur CPU, forçage en ligne ni validation de sécurité n'est fourni par ces outils MCP.
 
 ## Structure du dépôt
 
@@ -163,6 +198,11 @@ plugins/tia-openness/
   bridge/                         Pont C# et projet .NET Framework
   ExcelService/                   Lecture et comparaison des classeurs
   pidService/                     Extraction PDF et requêtes sur le graphe
+  skills/                         Workflows d’ingénierie guidés
+  tests/                          Tests Node.js et campagnes TIA sur copie
+  scl-validation.mjs              Validation locale des sources SCL
+  alarm-authoring.mjs             Rédaction et validation des textes d’alarmes
+  alarm-plan.mjs                  Exécution et vérification des plans d’alarmes
   server.mjs                      Serveur MCP et déclaration des outils
   mcp.json                        Configuration du serveur pour le plugin
   package-lock.json                Versions des dépendances Node.js
@@ -175,6 +215,7 @@ Les dépendances installées, les sorties de compilation, les classeurs de trava
 Depuis `plugins/tia-openness` :
 
 ```powershell
+npm.cmd test
 node --check .\server.mjs
 node --check .\ExcelService\ExcelService.js
 .\.venv\Scripts\python.exe .\pidService\graph.py --help
@@ -182,3 +223,6 @@ node --check .\ExcelService\ExcelService.js
 ```
 
 Vérifie ensuite que `hello_world` répond via Code Mode. Pour valider l’accès Siemens sur le poste, ouvre un projet d’essai et appelle `tia_list_sessions` puis `tia_list_plcs`.
+
+
+Les tests locaux (npm.cmd test) ne lancent pas TIA. Les campagnes test:integration, test:review et test:alarm-plan sont distinctes et nécessitent une copie de projet adaptée ; voir [les scénarios de test](plugins/tia-openness/tests/README.md). Ne confonds pas tests du plugin, compilation Siemens et exécution réelle sur PLCSIM.
