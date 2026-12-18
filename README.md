@@ -182,4 +182,3 @@ node --check .\ExcelService\ExcelService.js
 ```
 
 Vérifie ensuite que `hello_world` répond via Code Mode. Pour valider l’accès Siemens sur le poste, ouvre un projet d’essai et appelle `tia_list_sessions` puis `tia_list_plcs`.
-
