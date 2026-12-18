@@ -1,13 +1,17 @@
 {
   "name": "tia-openness-codex",
-  "version": "0.3.0",
+  "version": "0.8.8",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "dotnet build bridge/TiaOpennessBridge.csproj -c Release"
+    "build": "dotnet build bridge/TiaOpennessBridge.csproj -c Release",
+    "test": "node --test tests/*.test.mjs",
+    "test:integration": "node tests/tia-copy-integration.mjs",
+    "test:review": "node tests/tia-review-integration.mjs",
+    "test:alarm-plan": "node tests/tia-alarm-plan-integration.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

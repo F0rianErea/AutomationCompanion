@@ -654,6 +654,66 @@ getInstrumentOutput = z.object({
       return workbook;
   }
 
+  async readPlcTagComments({ workbook, sheets, headerRow, addressColumn, commentColumn }) {
+    const book = await this.openWorkbook(workbook);
+    const addressHeader = normalizeTableKey(addressColumn);
+    const commentHeader = normalizeTableKey(commentColumn);
+    if (addressHeader === commentHeader) {
+      throw new Error("Les colonnes d’adresse et de description doivent être distinctes.");
+    }
+
+    const byAddress = new Map();
+    for (const sheet of sheets) {
+      const worksheet = book.getWorksheet(sheet);
+      if (!worksheet) throw new Error(`Feuille Excel introuvable : ${sheet}.`);
+      const columns = new Map();
+      worksheet.findRow(headerRow)?.eachCell((cell, index) => {
+        if (cell.type === ExcelJS.ValueType.Merge) return;
+        const label = this.readLabel(cell);
+        if (!label) return;
+        const key = normalizeTableKey(label);
+        if (key !== addressHeader && key !== commentHeader) return;
+        if (columns.has(key)) throw new Error(`En-tête « ${label} » en double dans ${sheet}.`);
+        columns.set(key, index);
+      });
+
+      const addressIndex = columns.get(addressHeader);
+      const commentIndex = columns.get(commentHeader);
+      if (!addressIndex || !commentIndex) {
+        throw new Error(`Colonnes « ${addressColumn} » et « ${commentColumn} » attendues dans ${sheet}, ligne ${headerRow}.`);
+      }
+
+      worksheet.eachRow((row, number) => {
+        if (number <= headerRow) return;
+        const addressCell = row.getCell(addressIndex);
+        const rawAddress = this.readValue(addressCell);
+        if (rawAddress === null && addressCell.type !== ExcelJS.ValueType.Formula) return;
+        if (typeof rawAddress === "string" && !rawAddress.trim()) return;
+        const location = `${sheet}!${addressCell.address}`;
+        if (typeof rawAddress !== "string" || rawAddress.length > 128) {
+          throw new Error(`Adresse PLC textuelle attendue dans ${location}.`);
+        }
+
+        const address = rawAddress.replace(/\s/gu, "").replace(/^%+/, "").toUpperCase();
+        if (!address) throw new Error(`Adresse PLC vide dans ${location}.`);
+        const previous = byAddress.get(address);
+        if (previous) throw new Error(`Adresse PLC en double : ${location} et ${previous.location}.`);
+
+        const commentCell = row.getCell(commentIndex);
+        const text = this.readValue(commentCell);
+        if (typeof text !== "string" || !text.trim() || text.length > 1024) {
+          throw new Error(`Description textuelle de 1 à 1024 caractères attendue dans ${sheet}!${commentCell.address}.`);
+        }
+        byAddress.set(address, { address, text, location });
+        if (byAddress.size > 200) throw new Error("Le lot dépasse 200 adresses PLC.");
+      });
+    }
+
+    if (!byAddress.size) throw new Error("Aucune adresse PLC renseignée dans les feuilles sélectionnées.");
+    return [...byAddress.values()];
+  }
+
+
   readTable(workbook, {
       filePath,
       sheet,

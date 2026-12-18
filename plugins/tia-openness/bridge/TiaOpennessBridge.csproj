@@ -8,6 +8,21 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="Siemens.Engineering.WinCC">
+      <HintPath>$(TiaApiDir)\Siemens.Engineering.WinCC.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.WinCCUnified">
+      <HintPath>$(TiaApiDir)\Siemens.Engineering.WinCCUnified.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Siemens.Engineering.WinCC.Extension">
+      <HintPath>$(TiaApiDir)\Siemens.Engineering.WinCC.Extension.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="Siemens.Engineering.Base">
       <HintPath>$(TiaApiDir)\Siemens.Engineering.Base.dll</HintPath>
       <Private>false</Private>

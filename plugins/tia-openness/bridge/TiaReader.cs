@@ -12,10 +12,12 @@ using Siemens.Engineering.Online;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.ExternalSources;
+using Siemens.Engineering.SW.TechnologicalObjects;
+using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using Siemens.Engineering.SW.Types;
 using Siemens.Engineering.SW.Units;
 
-internal sealed class TiaReader : IDisposable
+internal sealed partial class TiaReader : IDisposable
 {
     private readonly JavaScriptSerializer json = new JavaScriptSerializer();
     private TiaPortal portal;
@@ -35,10 +37,72 @@ internal sealed class TiaReader : IDisposable
                         mode = p.Mode.ToString()
                     }).ToArray()
                 };
+            case "doctor":
+                return Doctor();
+            case "inspectAml":
+                return InspectAml(ReadAml(request.amlPath));
+            case "openHeadlessProject":
+                return OpenHeadlessProject(request);
+            case "createHeadlessProject":
+                return CreateHeadlessProject(request);
+            case "closeHeadlessProject":
+                return CloseHeadlessProject(request);
+            case "alarmPlanUnlock":
+                CheckAlarmPlanToken(request);
+                ReleaseAlarmPlan();
+                return new { released = true };
+            case "alarmPlanLock":
+            case "alarmPlanCheckpoint":
+            case "alarmList":
+            case "alarmApply":
+            case "alarmBindings":
+            case "hmiDevices":
+            case "hmiConnections":
+            case "hmiTables":
+            case "hmiTags":
+            case "hmiScreens":
+            case "hmiReadScreen":
+            case "hmiReadScript":
+            case "hmiWriteScreen":
+            case "hmiWriteTag":
+            case "hmiWriteScript":
+            case "listTagTables":
+            case "listTags":
+            case "listConstants":
+            case "readBlockInterface":
+            case "listWatchTables":
+            case "readWatchTable":
+            case "exportWatchTable":
+            case "previewWatchTableImport":
+            case "importWatchTable":
+            case "createWatchTable":
+            case "exportReview":
             case "plcs":
             case "objects":
             case "read":
+            case "readDataBlock":
+            case "technologyObjects":
+            case "readTechnologyObject":
+            case "compileSclBlock":
+            case "crossReferences":
+            case "listDevices":
+            case "readDevice":
+            case "exportAml":
+            case "importAml":
+            case "hardwareCatalog":
+            case "previewPlcStation":
+            case "createPlcStation":
+            case "compilePlcStation":
+            case "connectProfinetDevice":
+            case "createPlcTagTable":
+            case "updatePlcTagComments":
+            case "importPlcTagCommentsFromExcel":
+            case "repairDisconnectedEt200sp":
+            case "findInCode":
+            case "previewSclImport":
+            case "backupSclBlockVci":
             case "createSclBlock":
+            case "updateSclBlock":
                 return UseProject(request);
             case "libraryObjects":
                 Attach(request.pid);
@@ -56,14 +120,14 @@ internal sealed class TiaReader : IDisposable
         var process = TiaPortal.GetProcesses().SingleOrDefault(p => p.Id == pid);
         if (process == null)
         {
-            if (attachedPid == pid) Dispose();
+            if (attachedPid == pid) Detach();
             throw new InvalidOperationException("Instance TIA Portal V21 introuvable. Relance tia_list_sessions.");
         }
 
         if (portal == null || attachedPid != pid)
         {
-            Dispose();
-            portal = process.Attach();
+            Detach();
+            portal = pid == ownedPid ? ownedPortal : process.Attach();
             attachedPid = pid;
         }
         return process;
@@ -84,6 +148,16 @@ internal sealed class TiaReader : IDisposable
 
         var project = selected[0];
         string projectKey = ComputeHash(process.ProjectPath?.FullName ?? project.Name);
+        if (request.operation.StartsWith("hmi", StringComparison.Ordinal))
+            return UseHmi(project, process, projectKey, request);
+        if (request.operation == "listDevices" || request.operation == "readDevice")
+            return UseHardware(project, projectKey, request);
+        if (request.operation == "exportAml" || request.operation == "importAml")
+            return UseAml(project, process, projectKey, request);
+        if (request.operation == "hardwareCatalog" || request.operation == "previewPlcStation" ||
+            request.operation == "createPlcStation" || request.operation == "compilePlcStation")
+            return UsePlcStation(project, process, projectKey, request);
+
         var plcEntries = FindPlcs(project).Select(entry => new
         {
             id = json.Serialize(new { project = project.Name, key = projectKey, path = entry.Path }),
@@ -111,16 +185,75 @@ internal sealed class TiaReader : IDisposable
         if (plc == null)
             throw new InvalidOperationException("Automate introuvable dans ce projet. Relance tia_list_plcs.");
 
-        if (request.operation == "createSclBlock")
-            return CreateSclBlock(project, plc.software, plc.deviceItem, request);
+        if (request.operation == "connectProfinetDevice" || request.operation == "createPlcTagTable" ||
+            request.operation == "repairDisconnectedEt200sp" || request.operation == "updatePlcTagComments" ||
+            request.operation == "importPlcTagCommentsFromExcel")
+            return UseExistingPlcWrite(project, process, projectKey, plc.software, plc.deviceItem, request);
 
-        if (request.operation == "read")
+        if (request.operation == "alarmPlanLock")
+            return LockAlarmPlan(project, process, request);
+
+        if (request.operation == "alarmPlanCheckpoint")
+            return SaveRecoveredAlarm(project, plc.software, request);
+
+        if (request.operation == "alarmList" || request.operation == "alarmApply")
+            return AlarmTexts(project, plc.software, process, request);
+
+        if (request.operation == "alarmBindings")
+            return AlarmBindings(project.Name, plc.software, request);
+
+        if (request.operation == "listTagTables" || request.operation == "listTags" || request.operation == "listConstants")
+            return UseTags(project.Name, plc.software, request);
+
+        if (request.operation == "readBlockInterface")
+            return ReadBlockInterface(project.Name, plc.software, request);
+
+        if (request.operation == "listWatchTables" || request.operation == "readWatchTable" ||
+            request.operation == "exportWatchTable")
+            return UseWatchTables(project.Name, plc.software, request);
+
+        if (request.operation == "createWatchTable")
+            return CreateWatchTable(project, plc.software, request);
+
+        if (request.operation == "importWatchTable" || request.operation == "previewWatchTableImport")
+            return ImportWatchTable(project, plc.software, request);
+
+        if (request.operation == "exportReview")
+            return ExportReview(project, plc.software, request);
+
+        if (request.operation == "createSclBlock" || request.operation == "updateSclBlock")
+            return WriteSclBlock(project, process.ProjectPath?.Directory, plc.software, plc.deviceItem, request);
+
+        if (request.operation == "backupSclBlockVci")
+            return BackupSclBlock(project, process.ProjectPath?.Directory, plc.software, request);
+
+        if (request.operation == "compileSclBlock")
+            return CompileSclBlock(project, plc.software, plc.deviceItem, request);
+
+        if (request.operation == "crossReferences")
+            return CrossReferences(project.Name, plc.software, request);
+
+        if (request.operation == "findInCode")
+            return FindInCode(project.Name, plc.software, request);
+
+        if (request.operation == "previewSclImport")
+            return PreviewSclImport(project.Name, plc.software, request);
+
+        if (request.operation == "technologyObjects" || request.operation == "readTechnologyObject")
+            return UseTechnologyObjects(project.Name, plc.software, request);
+
+        if (request.operation == "read" || request.operation == "readDataBlock")
         {
-            var item = Objects(plc.software, "all", null, null)
+            bool onlyDataBlocks = request.operation == "readDataBlock";
+            var item = Objects(plc.software, "all", null, onlyDataBlocks ? "dataBlock" : null)
                 .SingleOrDefault(entry => ObjectId(entry) == request.objectId);
             if (item == null)
-                throw new InvalidOperationException("Bloc ou type introuvable. Relance tia_list_objects.");
-            return Export(item, request);
+                throw new InvalidOperationException(onlyDataBlocks
+                    ? "DB conventionnel introuvable. Utilise tia_list_objects avec kind = dataBlock."
+                    : "Bloc ou type introuvable. Relance tia_list_objects.");
+            if (onlyDataBlocks && request.format == "members")
+                return ReadDbMembers(item, request);
+            return Export(item, request, onlyDataBlocks ? ExportOptions.WithDefaults : ExportOptions.None);
         }
 
         if (request.scope == "unit" && string.IsNullOrEmpty(request.unit))
@@ -140,6 +273,166 @@ internal sealed class TiaReader : IDisposable
             nextOffset = page.Length > request.limit ? (int?)(request.offset + request.limit) : null,
             objects = page.Take(request.limit).Select(item => new { id = ObjectId(item), item = Describe(item) }).ToArray()
         };
+    }
+
+    private object UseTechnologyObjects(string project, PlcSoftware plc, Request request)
+    {
+        var objects = TechnologyObjects(plc.TechnologicalObjectGroup, Array.Empty<string>());
+        if (request.operation == "technologyObjects")
+        {
+            var page = objects.Where(entry => Matches(entry.Object.Name, request.search))
+                .Skip(request.offset).Take(request.limit + 1).ToArray();
+            return new
+            {
+                project,
+                offset = request.offset,
+                nextOffset = page.Length > request.limit ? (int?)(request.offset + request.limit) : null,
+                objects = page.Take(request.limit).Select(entry => new
+                {
+                    id = TechnologyObjectId(entry.Object, entry.Folders),
+                    item = DescribeTechnologyObject(entry.Object, entry.Folders)
+                }).ToArray()
+            };
+        }
+
+        var selected = objects.SingleOrDefault(entry =>
+            TechnologyObjectId(entry.Object, entry.Folders) == request.objectId);
+        if (selected.Object == null)
+            throw new InvalidOperationException("Objet technologique introuvable. Relance tia_list_technology_objects.");
+
+        var technologyObject = selected.Object;
+        var item = DescribeTechnologyObject(technologyObject, selected.Folders);
+        if (request.format == "xml")
+            return ExportContent(item, "xml", ".xml", request,
+                file => technologyObject.Export(file, ExportOptions.WithDefaults));
+
+        if (request.format == "connections")
+        {
+            var provider = technologyObject.GetService<AxisHardwareConnectionProvider>();
+            if (provider == null)
+                throw new InvalidOperationException("Cet objet ne fournit pas le service Openness de raccordement des axes.");
+            var stations = new Dictionary<Device, HardwareStation>();
+            return new
+            {
+                project,
+                item,
+                drive = DescribeConnection(provider.ActorInterface, stations),
+                encoders = provider.SensorInterface.Select(connection => DescribeConnection(connection, stations)).ToArray()
+            };
+        }
+
+        var parameters = technologyObject.Parameters
+            .Select(parameter => (Parameter: parameter, Name: parameter.Name))
+            .Where(entry => Matches(entry.Name, request.search))
+            .Skip(request.offset).Take(request.limit + 1).ToArray();
+        return new
+        {
+            project,
+            item,
+            offset = request.offset,
+            nextOffset = parameters.Length > request.limit ? (int?)(request.offset + request.limit) : null,
+            parameters = parameters.Take(request.limit)
+                .Select(entry => ReadTechnologyParameter(entry.Parameter, entry.Name)).ToArray()
+        };
+    }
+
+    private static bool Matches(string name, string search) =>
+        search == null || name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+
+    private string TechnologyObjectId(TechnologicalInstanceDB item, string[] folders) =>
+        json.Serialize(new { Kind = "technologyObject", Folders = folders, Name = item.Name });
+
+    private static object DescribeTechnologyObject(TechnologicalInstanceDB item, string[] folders) => new
+    {
+        name = item.Name,
+        kind = "technologyObject",
+        folders,
+        type = item.OfSystemLibElement,
+        version = item.OfSystemLibVersion?.ToString()
+    };
+
+    private static IEnumerable<(TechnologicalInstanceDB Object, string[] Folders)> TechnologyObjects(
+        TechnologicalInstanceDBGroup group, string[] folders)
+    {
+        if (group == null) yield break;
+
+        foreach (var item in group.TechnologicalObjects) yield return (item, folders);
+        foreach (var child in group.Groups)
+            foreach (var item in TechnologyObjects(child, Append(folders, child.Name))) yield return item;
+    }
+
+    private static object ReadTechnologyParameter(TechnologicalParameter parameter, string name)
+    {
+        try
+        {
+            var value = parameter.Value;
+            // Keep the Siemens type visible and preserve numeric precision in JSON clients.
+            return new
+            {
+                name,
+                value = FormatTechnologyValue(value),
+                valueType = value?.GetType().Name
+            };
+        }
+        catch (EngineeringException error)
+        {
+            return new { name, error = error.Message };
+        }
+    }
+
+    private static object FormatTechnologyValue(object value)
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        if (value == null || value is bool) return value;
+        if (value is double real) return real.ToString("R", culture);
+        if (value is float single) return single.ToString("R", culture);
+        return Convert.ToString(value, culture);
+    }
+
+    private static object DescribeConnection(AxisEncoderHardwareConnectionInterface connection,
+        IDictionary<Device, HardwareStation> stations)
+    {
+        if (connection == null || !connection.IsConnected) return new { connected = false };
+
+        var inputModule = connection.InputModule;
+        var outputModule = connection.OutputModule;
+        var inputOutputModule = connection.InputOutputModule;
+        var hardware = HardwarePath(inputOutputModule ?? inputModule ?? outputModule);
+        var inputAddress = connection.InputAddress;
+        var outputAddress = connection.OutputAddress;
+        return new
+        {
+            connected = true,
+            inputModule = DeviceItemPath(inputModule),
+            outputModule = DeviceItemPath(outputModule),
+            inputOutputModule = DeviceItemPath(inputOutputModule),
+            modulePath = hardware.Path,
+            station = DescribeStation(GetHardwareStation(hardware.Device, stations)),
+            inputAddress,
+            outputAddress,
+            inputLocation = BitAddressLocation(inputAddress),
+            outputLocation = BitAddressLocation(outputAddress),
+            sensorIndexInActorTelegram = connection.SensorIndexInActorTelegram
+        };
+    }
+
+    private static object BitAddressLocation(int? address) => address >= 0
+        ? new { byteAddress = address.Value / 8, bitOffset = address.Value % 8 }
+        : null;
+
+    private static string[] DeviceItemPath(DeviceItem item)
+    {
+        if (item == null) return null;
+        var names = new List<string>();
+        IEngineeringObject current = item;
+        while (current is DeviceItem component)
+        {
+            names.Add(component.Name);
+            current = component.Parent;
+        }
+        if (current is Device device) names.Add(device.Name);
+        names.Reverse();
+        return names.ToArray();
     }
 
     private static IEnumerable<(string[] Path, PlcSoftware Software, DeviceItem DeviceItem)> FindPlcs(Project project)
@@ -185,11 +478,12 @@ internal sealed class TiaReader : IDisposable
         foreach (var unit in provider.UnitGroup.Units) yield return unit;
     }
 
-    private object CreateSclBlock(Project project, PlcSoftware plc, DeviceItem cpu, Request request)
+    private object WriteSclBlock(Project project, DirectoryInfo projectDirectory, PlcSoftware plc, DeviceItem cpu, Request request)
     {
-        if (Environment.GetEnvironmentVariable("TIA_OPENNESS_WRITE") != "1")
+        if (!Program.WriteEnabled)
             throw new InvalidOperationException("Active l’écriture dans la configuration du serveur MCP.");
 
+        bool update = request.operation == "updateSclBlock";
         string temp = MakeTempDirectory();
         try
         {
@@ -197,48 +491,53 @@ internal sealed class TiaReader : IDisposable
             string sourceFile = Path.Combine(temp, sourceName);
             File.WriteAllText(sourceFile, request.source, new UTF8Encoding(true));
 
-            using (var access = portal.ExclusiveAccess("Codex — création d’un bloc SCL"))
+            using (var access = portal.ExclusiveAccess("Codex — import d’une source SCL"))
             {
                 var online = cpu.GetService<OnlineProvider>();
                 if (online == null || online.State != OnlineState.Offline)
-                    throw new InvalidOperationException("La création exige un CPU hors ligne dans TIA Portal.");
+                    throw new InvalidOperationException("L’écriture SCL exige un CPU hors ligne dans TIA Portal.");
 
-                var unit = request.unit == null ? null :
-                    Units(plc).SingleOrDefault(candidate => candidate.Name == request.unit);
-                if (request.unit != null && unit == null)
-                    throw new InvalidOperationException("Software Unit introuvable sur cet automate.");
-
-                PlcBlockGroup root = unit == null ? plc.BlockGroup : unit.BlockGroup;
-                PlcExternalSourceSystemGroup sources = unit == null ? plc.ExternalSourceGroup : unit.ExternalSourceGroup;
-                if (Blocks(root, sources, request.unit, Array.Empty<string>()).Any(item =>
-                    string.Equals(item.Name, request.name, StringComparison.OrdinalIgnoreCase)))
+                var target = update ? FindSclTarget(plc, request.objectId) : null;
+                string unitName = update ? target.Unit : request.unit;
+                string[] folders = (update ? target.Folders : request.folders) ?? Array.Empty<string>();
+                string name = update ? target.Name : request.name;
+                var destination = ResolveSclDestination(plc, unitName, folders);
+                var sources = destination.Sources;
+                if (!update && ExistingSclName(destination.Root, sources, unitName, name) != null)
                     throw new InvalidOperationException("Ce nom de bloc existe déjà dans le périmètre choisi.");
 
-                PlcBlockUserGroup folder = null;
-                PlcBlockGroup current = root;
-                foreach (var segment in request.folders ?? Array.Empty<string>())
+                int? previousNumber = null;
+                string previousType = null;
+                object backup = null;
+                if (update)
                 {
-                    folder = current.Groups.Find(segment);
-                    if (folder == null)
-                        throw new InvalidOperationException("Sous-dossier de blocs introuvable : " + segment);
-                    current = folder;
+                    var previousSource = new FileInfo(Path.Combine(temp, "previous.scl"));
+                    GenerateSource(target, previousSource);
+                    var currentSha256 = ComputeHash(File.ReadAllText(previousSource.FullName, Encoding.UTF8));
+                    if (!string.Equals(currentSha256, request.expectedSha256, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("La source du bloc a changé. Relis-la avec tia_read_object (format = source).");
+                    previousNumber = target.Block.Number;
+                    previousType = target.Block.GetType().Name;
+                    backup = ExportSclBackup(project, projectDirectory, target, request.workspaceName, currentSha256);
                 }
 
-                using (var transaction = access.Transaction(project, "Codex — créer " + request.name))
+                string action = update ? "mettre à jour " : "créer ";
+                using (var transaction = access.Transaction(project, "Codex — " + action + name))
                 {
                     var source = sources.ExternalSources.CreateFromFile(sourceName, sourceFile);
-                    var generated = folder == null
+                    var generated = destination.Folder == null
                         ? source.GenerateBlocksFromSource(GenerateBlockOption.None)
-                        : source.GenerateBlocksFromSource(folder, GenerateBlockOption.None);
+                        : source.GenerateBlocksFromSource(destination.Folder, GenerateBlockOption.None);
                     if (generated.Count != 1 || !(generated[0] is PlcBlock block) ||
-                        (block.GetType().Name != "FB" && block.GetType().Name != "FC") ||
-                        block.Name != request.name || block.ProgrammingLanguage.ToString() != "SCL" ||
-                        current.Blocks.Find(request.name) == null)
-                        throw new InvalidOperationException("TIA n’a pas créé le FB ou FC SCL attendu dans le dossier choisi.");
+                        !IsSclFunction(block) || block.Name != name ||
+                        !block.Equals(destination.Current.Blocks.Find(name)) ||
+                        (update && (block.Number != previousNumber || block.GetType().Name != previousType)))
+                        throw new InvalidOperationException("Le bloc généré ne correspond pas au FB ou FC SCL attendu dans le dossier choisi.");
 
                     source.Delete();
-                    var item = new PlcObject(block, sources, request.unit, request.folders ?? Array.Empty<string>());
-                    var result = new { project = project.Name, id = ObjectId(item), item = Describe(item) };
+                    var item = new PlcObject(block, sources, unitName, folders);
+                    var result = new { project = project.Name, id = ObjectId(item), item = Describe(item),
+                        number = block.Number, isConsistent = block.IsConsistent, backup };
                     transaction.CommitOnDispose();
                     return result;
                 }
@@ -249,6 +548,10 @@ internal sealed class TiaReader : IDisposable
             DeleteTempDirectory(temp);
         }
     }
+
+    private static bool IsSclFunction(PlcBlock block) =>
+        (block.GetType().Name == "FB" || block.GetType().Name == "FC") &&
+        block.ProgrammingLanguage.ToString() == "SCL";
 
     private static IEnumerable<PlcObject> Objects(PlcSoftware plc, string scope, string unitName, string kind)
     {
@@ -273,8 +576,9 @@ internal sealed class TiaReader : IDisposable
     {
         var root = Array.Empty<string>();
         if (kind != "type")
-            foreach (var item in Blocks(blocks, sources, unit, root)) yield return item;
-        if (kind != "block")
+            foreach (var item in Blocks(blocks, sources, unit, root))
+                if (kind != "dataBlock" || item.Block is DataBlock) yield return item;
+        if (kind == null || kind == "type")
             foreach (var item in Types(types, sources, unit, root)) yield return item;
     }
 
@@ -303,12 +607,13 @@ internal sealed class TiaReader : IDisposable
         name = item.Name,
         kind = item.Kind,
         blockType = item.Block?.GetType().Name,
+        number = (item.Block as DataBlock)?.Number,
         language = item.Block?.ProgrammingLanguage.ToString(),
         unit = item.Unit,
         folders = item.Folders
     };
 
-    private static object Export(PlcObject item, Request request)
+    private static object Export(PlcObject item, Request request, ExportOptions options)
     {
         string language = item.Block?.ProgrammingLanguage.ToString();
         bool supportsSource = item.Type != null || item.Block is DataBlock ||
@@ -322,24 +627,37 @@ internal sealed class TiaReader : IDisposable
             ? (item.Type != null ? ".udt" : item.Block is DataBlock ? ".db" : language == "STL" ? ".awl" : ".scl")
             : ".xml";
 
+        return ExportContent(Describe(item), format, extension, request, file =>
+        {
+            if (useSource)
+            {
+                GenerateSource(item, file);
+            }
+            else if (item.Type != null)
+            {
+                item.Type.Export(file, options);
+            }
+            else
+            {
+                item.Block.Export(file, options);
+            }
+        });
+    }
+
+    private static void GenerateSource(PlcObject item, FileInfo file)
+    {
+        IGenerateSource element = item.Type != null ? (IGenerateSource)item.Type : (IGenerateSource)item.Block;
+        item.Sources.GenerateSource(new[] { element }, file, GenerateOptions.None);
+    }
+
+    private static object ExportContent(object item, string format, string extension, Request request,
+        Action<FileInfo> export)
+    {
         string temp = MakeTempDirectory();
         try
         {
             var file = new FileInfo(Path.Combine(temp, "export" + extension));
-            if (useSource)
-            {
-                IGenerateSource element = item.Type != null ? (IGenerateSource)item.Type : (IGenerateSource)item.Block;
-                item.Sources.GenerateSource(new[] { element }, file, GenerateOptions.None);
-            }
-            else if (item.Type != null)
-            {
-                item.Type.Export(file, ExportOptions.None);
-            }
-            else
-            {
-                item.Block.Export(file, ExportOptions.None);
-            }
-
+            export(file);
             file.Refresh();
             if (file.Length > 8 * 1024 * 1024)
                 throw new InvalidOperationException("Export supérieur à 8 Mio. Sélectionne un objet plus petit.");
@@ -356,7 +674,7 @@ internal sealed class TiaReader : IDisposable
             {
                 meta = new
                 {
-                    item = Describe(item),
+                    item,
                     format,
                     extension,
                     offset,
@@ -391,10 +709,19 @@ internal sealed class TiaReader : IDisposable
 
     public void Dispose()
     {
-        var previous = portal;
-        portal = null;
-        attachedPid = 0;
-        previous?.Dispose();
+        try
+        {
+            ReleaseAlarmPlan();
+            Detach();
+        }
+        finally
+        {
+            var instance = ownedPortal;
+            ownedPortal = null;
+            ownedPid = 0;
+            ownedSessionId = null;
+            instance?.Dispose();
+        }
     }
 
     private sealed class PlcObject

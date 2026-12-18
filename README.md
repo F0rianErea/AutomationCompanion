@@ -1,5 +1,21 @@
 # AutomationCompanion
 
+[Français](README_FR.md) · [English](README_EN.md)
+
+## Installer avec un assistant IA
+
+Copie ce prompt dans un assistant qui dispose d’un terminal et d’un accès aux fichiers sur ton poste Windows, par exemple Codex ou Claude Code. Pour Claude Desktop, utilise un assistant local pour préparer la configuration. Le serveur du dépôt utilise le transport local `stdio`. [Documentation Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) · [Claude Code](https://code.claude.com/docs/en/mcp#option-3-add-a-local-stdio-server) · [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) · [Connexions dans ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+```text
+Installe AutomationCompanion sur mon poste Windows et configure-le dans mon client MCP local. Exécute les étapes auxquelles tu as accès.
+
+1. Réutilise mon clone de https://github.com/F0rianErea/AutomationCompanion.git s’il existe. Sinon, clone le dépôt dans un dossier de travail accessible. Lis ce README et suis la section Installation.
+2. Vérifie Node.js (22+), puis exécute npm ci dans plugins/tia-openness. Si Python 3.10+ est disponible, crée le venv .venv et installe pidService/requirements.txt. Compile le pont Siemens avec npm run build si TIA Portal V21, les DLL Openness et les outils de compilation .NET sont présents. Poursuis l’installation du serveur si un prérequis facultatif manque.
+3. Configure une seule installation. Avec Codex, utilise le plugin local ou l’entrée MCP directe du README. Avec Claude Code ou Claude Desktop, enregistre le serveur MCP local tia-openness en stdio, avec Node.js et le chemin absolu de plugins/tia-openness/server.mjs. Préserve les autres réglages du client et garde l’écriture SCL désactivée.
+4. Vérifie la connexion en appelant hello_world. Vérifie le pont avec tia_list_sessions si TIA Portal est ouvert. Indique les étapes réussies, les fonctions qui restent à vérifier et tout redémarrage nécessaire.
+5. Si tu n’as pas accès au terminal ou au client MCP local, explique précisément le blocage et donne les commandes adaptées au client. Garde le serveur sur le poste, sans l’exposer sur Internet.
+```
+
 <img src="plugins/tia-openness/assets/logo.png" alt="Logo AutomationCompanion" width="96">
 
 AutomationCompanion est un plugin MCP pour les travaux d’automatisation industrielle. Il permet de consulter des projets **Siemens TIA Portal V21**, de rechercher des instruments dans des classeurs **Excel** et d’explorer les raccordements d’un **P&ID** ou **Schéma éléctrique** sous forme d'un graphe et d'une base de connaissance.
@@ -39,7 +55,7 @@ Le serveur utilise le Python de `.venv` lorsqu’il existe. La variable `PYTHON_
 Ajoute ce bloc à `config.toml` et adapte les deux chemins à ton clone. Le répertoire `cwd` sert de base pour les chemins relatifs fournis aux outils.
 
 ```toml
-[mcp_servers.tia-openness]
+[mcp_servers.tia-openness-direct]
 command = 'node'
 args = ['C:\Dev\AutomationCompanion\plugins\tia-openness\server.mjs']
 cwd = 'C:\Dev\AutomationCompanion\plugins\tia-openness'
@@ -55,14 +71,14 @@ Après avoir installé les dépendances et compilé le pont, exécute les comman
 
 ```powershell
 codex plugin marketplace add .
-codex plugin add tia-openness@tia-project-creator
+codex plugin add tia-openness@AutomationCompanion
 ```
 
 Utilise un seul mode d’installation pour éviter les outils en double. Si la copie installée doit utiliser l’environnement Python du clone, configure `PYTHON_BIN` avec le chemin absolu de son exécutable Python.
 
 ### Réglages optionnels
 
-Ces variables se configurent dans la section `[mcp_servers.tia-openness.env]` en mode MCP direct ou dans l’environnement du processus qui lance le plugin.
+Ces variables se configurent dans la section `[mcp_servers.tia-openness-direct.env]` en mode MCP direct ou dans l’environnement du processus qui lance le plugin.
 
 | Variable | Rôle |
 | --- | --- |
@@ -129,10 +145,10 @@ Les recherches de voisinage, de chemin et de connexions acceptent un filtre `net
 Pour activer l’outil d’écriture en configuration MCP directe, ajoute ces réglages. Si la section env existe déjà, ajoute la variable à la section existante.
 
 ```toml
-[mcp_servers.tia-openness.env]
+[mcp_servers.tia-openness-direct.env]
 TIA_OPENNESS_WRITE = '1'
 
-[mcp_servers.tia-openness.tools.tia_create_scl_block]
+[mcp_servers.tia-openness-direct.tools.tia_create_scl_block]
 approval_mode = 'prompt'
 ```
 

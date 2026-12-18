@@ -1,0 +1,1001 @@
+{
+  "case": "CH01",
+  "controller": {
+    "name": "CPU00-01",
+    "interface": "X1",
+    "subnet": "PN/IE_1",
+    "cidr": "192.168.0.1/24"
+  },
+  "station": {
+    "name": "ET01-01",
+    "interface": "IE1",
+    "subnet": "PN/IE_1"
+  },
+  "tagTable": "IO_CH01",
+  "workbookSelection": {
+    "file": "CH01_Adresses_API.xlsx",
+    "sheets": [
+      "DI01-01",
+      "DQ01-01",
+      "AI01-01",
+      "AI01-02",
+      "AQ01-01"
+    ],
+    "headerRow": 2,
+    "tagColumn": "N° P&ID",
+    "addressColumn": "ADRESSE API",
+    "commentColumn": "DESCRIPTION",
+    "commentCulture": "fr-FR"
+  },
+  "existingDevices": [
+    {
+      "station": {
+        "name": "S7-1500/ET200MP station_1",
+        "interfaces": [
+          {
+            "name": "X1",
+            "address": "192.168.0.1",
+            "subnet": "PN/IE_1"
+          },
+          {
+            "name": "X2",
+            "address": "192.168.1.1",
+            "subnet": null
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "SX22-01",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "SX22-01",
+            "SX22-01"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 0,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 0,
+              "lengthBits": 256
+            }
+          ]
+        },
+        {
+          "name": "DI22-01",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "DI22-01",
+            "DI22-01"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 32,
+              "lengthBits": 32
+            }
+          ]
+        },
+        {
+          "name": "DQ22-01",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "DQ22-01",
+            "DQ22-01"
+          ],
+          "addresses": [
+            {
+              "direction": "Output",
+              "startByte": 32,
+              "lengthBits": 32
+            }
+          ]
+        },
+        {
+          "name": "AI22-01",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "AI22-01",
+            "AI22-01"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 36,
+              "lengthBits": 128
+            }
+          ]
+        },
+        {
+          "name": "AQ22-01",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "AQ22-01",
+            "AQ22-01"
+          ],
+          "addresses": [
+            {
+              "direction": "Output",
+              "startByte": 36,
+              "lengthBits": 64
+            }
+          ]
+        },
+        {
+          "name": "CM_Thermo",
+          "path": [
+            "S7-1500/ET200MP station_1",
+            "Rail_0",
+            "CM_Thermo",
+            "CM_Thermo"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 72,
+              "lengthBits": 64
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "station": {
+        "name": "IPC00-01",
+        "interfaces": [
+          {
+            "name": "onboardPN_X1",
+            "address": "192.168.0.8",
+            "subnet": "PN/IE_1"
+          },
+          {
+            "name": "onboardPN_X2",
+            "address": "192.168.0.10",
+            "subnet": null
+          },
+          {
+            "name": "onboardPN_X3",
+            "address": "192.168.0.14",
+            "subnet": null
+          }
+        ]
+      },
+      "modules": []
+    },
+    {
+      "station": {
+        "name": "GSD device_1",
+        "interfaces": [
+          {
+            "name": "IE1",
+            "address": "192.168.0.2",
+            "subnet": "PN/IE_1"
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "Festo telegram 910, PZD-16/16",
+          "path": [
+            "GSD device_1",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Festo telegram 910, PZD-16/16"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 182,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 166,
+              "lengthBits": 256
+            }
+          ]
+        },
+        {
+          "name": "Siemens telegram 106, PZD-11/15",
+          "path": [
+            "GSD device_1",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Siemens telegram 106, PZD-11/15"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 214,
+              "lengthBits": 240
+            },
+            {
+              "direction": "Output",
+              "startByte": 86,
+              "lengthBits": 176
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "station": {
+        "name": "GSD device_2",
+        "interfaces": [
+          {
+            "name": "IE1",
+            "address": "192.168.0.3",
+            "subnet": "PN/IE_1"
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "Festo telegram 910, PZD-16/16",
+          "path": [
+            "GSD device_2",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Festo telegram 910, PZD-16/16"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 150,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 134,
+              "lengthBits": 256
+            }
+          ]
+        },
+        {
+          "name": "Siemens telegram 106, PZD-11/15",
+          "path": [
+            "GSD device_2",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Siemens telegram 106, PZD-11/15"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 102,
+              "lengthBits": 240
+            },
+            {
+              "direction": "Output",
+              "startByte": 108,
+              "lengthBits": 176
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "station": {
+        "name": "GSD device_3",
+        "interfaces": [
+          {
+            "name": "IE1",
+            "address": "192.168.0.4",
+            "subnet": "PN/IE_1"
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "Siemens telegram 106, PZD-11/15",
+          "path": [
+            "GSD device_3",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Siemens telegram 106, PZD-11/15"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 244,
+              "lengthBits": 240
+            },
+            {
+              "direction": "Output",
+              "startByte": 198,
+              "lengthBits": 176
+            }
+          ]
+        },
+        {
+          "name": "Festo telegram 910, PZD-16/16",
+          "path": [
+            "GSD device_3",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Festo telegram 910, PZD-16/16"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 274,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 220,
+              "lengthBits": 256
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "station": {
+        "name": "GSD device_4",
+        "interfaces": [
+          {
+            "name": "IE1",
+            "address": "192.168.0.5",
+            "subnet": "PN/IE_1"
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "Siemens telegram 106, PZD-11/15",
+          "path": [
+            "GSD device_4",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Siemens telegram 106, PZD-11/15"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 306,
+              "lengthBits": 240
+            },
+            {
+              "direction": "Output",
+              "startByte": 252,
+              "lengthBits": 176
+            }
+          ]
+        },
+        {
+          "name": "Festo telegram 910, PZD-16/16",
+          "path": [
+            "GSD device_4",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Festo telegram 910, PZD-16/16"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 336,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 274,
+              "lengthBits": 256
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "station": {
+        "name": "GSD device_5",
+        "interfaces": [
+          {
+            "name": "IE1",
+            "address": "192.168.0.6",
+            "subnet": "PN/IE_1"
+          }
+        ]
+      },
+      "modules": [
+        {
+          "name": "Siemens telegram 106, PZD-11/15",
+          "path": [
+            "GSD device_5",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Siemens telegram 106, PZD-11/15"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 368,
+              "lengthBits": 240
+            },
+            {
+              "direction": "Output",
+              "startByte": 306,
+              "lengthBits": 176
+            }
+          ]
+        },
+        {
+          "name": "Festo telegram 910, PZD-16/16",
+          "path": [
+            "GSD device_5",
+            "Rack",
+            "DO SERVO MP-S3_1",
+            "Festo telegram 910, PZD-16/16"
+          ],
+          "addresses": [
+            {
+              "direction": "Input",
+              "startByte": 398,
+              "lengthBits": 256
+            },
+            {
+              "direction": "Output",
+              "startByte": 328,
+              "lengthBits": 256
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "plannedInterfaces": [
+    {
+      "name": "ET01-01 IE1",
+      "cidr": "192.168.0.7/24",
+      "subnetCidr": "192.168.0.0/24"
+    }
+  ],
+  "plannedRanges": [
+    {
+      "name": "DI01-01",
+      "direction": "Input",
+      "startByte": 500,
+      "lengthBits": 16
+    },
+    {
+      "name": "DQ01-01",
+      "direction": "Output",
+      "startByte": 500,
+      "lengthBits": 16
+    },
+    {
+      "name": "AI01-01",
+      "direction": "Input",
+      "startByte": 504,
+      "lengthBits": 128
+    },
+    {
+      "name": "AI01-02",
+      "direction": "Input",
+      "startByte": 524,
+      "lengthBits": 64
+    },
+    {
+      "name": "AQ01-01",
+      "direction": "Output",
+      "startByte": 504,
+      "lengthBits": 64
+    }
+  ],
+  "equipment": [
+    {
+      "name": "ET01-01",
+      "article": "6ES7 155-6AR01-0AN0",
+      "position": 0
+    },
+    {
+      "name": "DI01-01",
+      "article": "6ES7 131-6BH01-0BA0",
+      "position": 1
+    },
+    {
+      "name": "DQ01-01",
+      "article": "6ES7 132-6BH01-0BA0",
+      "position": 2
+    },
+    {
+      "name": "AI01-01",
+      "article": "6ES7 134-6GF00-0AA1",
+      "position": 3
+    },
+    {
+      "name": "AI01-02",
+      "article": "6ES7 134-6GD01-0BA1",
+      "position": 4
+    },
+    {
+      "name": "AQ01-01",
+      "article": "6ES7 135-6HD00-0BA1",
+      "position": 5
+    },
+    {
+      "name": "TERM01",
+      "article": "6ES7 193-6PA00-0AA0",
+      "position": 6
+    }
+  ],
+  "tags": [
+    {
+      "module": "DI01-01",
+      "name": "ZSO01_01",
+      "dataType": "Bool",
+      "address": "%I500.0",
+      "channel": 0,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 3,
+        "repere": "ZSO01-01"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "ZSO01_02",
+      "dataType": "Bool",
+      "address": "%I500.1",
+      "channel": 1,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 4,
+        "repere": "ZSO01-02"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "P01_01_Defaut",
+      "dataType": "Bool",
+      "address": "%I500.2",
+      "channel": 2,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 5,
+        "repere": "P01-01"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "ZSO_C01_04",
+      "dataType": "Bool",
+      "address": "%I500.3",
+      "channel": 3,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 6,
+        "repere": "ZSO-C01-04"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_01_Defaut",
+      "dataType": "Bool",
+      "address": "%I500.4",
+      "channel": 4,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 7,
+        "repere": "FV01-01"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_02_Defaut",
+      "dataType": "Bool",
+      "address": "%I500.5",
+      "channel": 5,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 8,
+        "repere": "FV01-02"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_03_Defaut",
+      "dataType": "Bool",
+      "address": "%I500.6",
+      "channel": 6,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 9,
+        "repere": "FV01-03"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_01_Limite1",
+      "dataType": "Bool",
+      "address": "%I500.7",
+      "channel": 7,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 10,
+        "repere": "FV01-01"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_02_Limite1",
+      "dataType": "Bool",
+      "address": "%I501.0",
+      "channel": 8,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 11,
+        "repere": "FV01-02"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_03_Limite1",
+      "dataType": "Bool",
+      "address": "%I501.1",
+      "channel": 9,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 12,
+        "repere": "FV01-03"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_01_Limite2",
+      "dataType": "Bool",
+      "address": "%I501.2",
+      "channel": 10,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 13,
+        "repere": "FV01-01"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_02_Limite2",
+      "dataType": "Bool",
+      "address": "%I501.3",
+      "channel": 11,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 14,
+        "repere": "FV01-02"
+      }
+    },
+    {
+      "module": "DI01-01",
+      "name": "FV01_03_Limite2",
+      "dataType": "Bool",
+      "address": "%I501.4",
+      "channel": 12,
+      "source": {
+        "sheet": "DI01-01",
+        "row": 15,
+        "repere": "FV01-03"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "VER01_01_Pin1",
+      "dataType": "Bool",
+      "address": "%Q500.0",
+      "channel": 0,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 3,
+        "repere": "VER01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "VER01_01_Pin2",
+      "dataType": "Bool",
+      "address": "%Q500.1",
+      "channel": 1,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 4,
+        "repere": "VER01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "VER01_01_Pin4",
+      "dataType": "Bool",
+      "address": "%Q500.2",
+      "channel": 2,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 5,
+        "repere": "VER01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "VER01_01_Pin5",
+      "dataType": "Bool",
+      "address": "%Q500.3",
+      "channel": 3,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 6,
+        "repere": "VER01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "LED01_01",
+      "dataType": "Bool",
+      "address": "%Q500.4",
+      "channel": 4,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 7,
+        "repere": "LED01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "LED01_02",
+      "dataType": "Bool",
+      "address": "%Q500.5",
+      "channel": 5,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 8,
+        "repere": "LED01-02"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "LED01_03",
+      "dataType": "Bool",
+      "address": "%Q500.6",
+      "channel": 6,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 9,
+        "repere": "LED01-03"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "P01_01_Marche",
+      "dataType": "Bool",
+      "address": "%Q500.7",
+      "channel": 7,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 10,
+        "repere": "P01-01"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "SV01_03",
+      "dataType": "Bool",
+      "address": "%Q501.0",
+      "channel": 8,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 11,
+        "repere": "SV01-03"
+      }
+    },
+    {
+      "module": "DQ01-01",
+      "name": "SV01_04",
+      "dataType": "Bool",
+      "address": "%Q501.1",
+      "channel": 9,
+      "source": {
+        "sheet": "DQ01-01",
+        "row": 12,
+        "repere": "SV01-04"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "ZSO_C01_01",
+      "dataType": "Int",
+      "address": "%IW504",
+      "channel": 0,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 3,
+        "repere": "ZSO-C01-01"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "ZSO_C01_02",
+      "dataType": "Int",
+      "address": "%IW506",
+      "channel": 1,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 4,
+        "repere": "ZSO-C01-02"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "ZSO_C01_03",
+      "dataType": "Int",
+      "address": "%IW508",
+      "channel": 2,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 5,
+        "repere": "ZSO-C01-03"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "TT01_01",
+      "dataType": "Int",
+      "address": "%IW510",
+      "channel": 3,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 6,
+        "repere": "TT01-01"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "TH01_01",
+      "dataType": "Int",
+      "address": "%IW512",
+      "channel": 4,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 7,
+        "repere": "TH01-01"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "SE01_01",
+      "dataType": "Int",
+      "address": "%IW514",
+      "channel": 5,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 8,
+        "repere": "SE01-01"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "PDT01_01",
+      "dataType": "Int",
+      "address": "%IW516",
+      "channel": 6,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 9,
+        "repere": "PDT01-01"
+      }
+    },
+    {
+      "module": "AI01-01",
+      "name": "PDT01_02",
+      "dataType": "Int",
+      "address": "%IW518",
+      "channel": 7,
+      "source": {
+        "sheet": "AI01-01",
+        "row": 10,
+        "repere": "PDT01-02"
+      }
+    },
+    {
+      "module": "AI01-02",
+      "name": "PDT01_03",
+      "dataType": "Int",
+      "address": "%IW524",
+      "channel": 0,
+      "source": {
+        "sheet": "AI01-02",
+        "row": 3,
+        "repere": "PDT01-03"
+      }
+    },
+    {
+      "module": "AI01-02",
+      "name": "PDT01_04",
+      "dataType": "Int",
+      "address": "%IW526",
+      "channel": 1,
+      "source": {
+        "sheet": "AI01-02",
+        "row": 4,
+        "repere": "PDT01-04"
+      }
+    },
+    {
+      "module": "AI01-02",
+      "name": "AIT01_01",
+      "dataType": "Int",
+      "address": "%IW528",
+      "channel": 2,
+      "source": {
+        "sheet": "AI01-02",
+        "row": 5,
+        "repere": "AIT01-01"
+      }
+    },
+    {
+      "module": "AI01-02",
+      "name": "AIT01_02",
+      "dataType": "Int",
+      "address": "%IW530",
+      "channel": 3,
+      "source": {
+        "sheet": "AI01-02",
+        "row": 6,
+        "repere": "AIT01-02"
+      }
+    },
+    {
+      "module": "AQ01-01",
+      "name": "FA01_01",
+      "dataType": "Int",
+      "address": "%QW504",
+      "channel": 0,
+      "source": {
+        "sheet": "AQ01-01",
+        "row": 6,
+        "repere": "FA01-01"
+      }
+    },
+    {
+      "module": "AQ01-01",
+      "name": "FV01_01",
+      "dataType": "Int",
+      "address": "%QW506",
+      "channel": 1,
+      "source": {
+        "sheet": "AQ01-01",
+        "row": 3,
+        "repere": "FV01-01"
+      }
+    },
+    {
+      "module": "AQ01-01",
+      "name": "FV01_02",
+      "dataType": "Int",
+      "address": "%QW508",
+      "channel": 2,
+      "source": {
+        "sheet": "AQ01-01",
+        "row": 4,
+        "repere": "FV01-02"
+      }
+    },
+    {
+      "module": "AQ01-01",
+      "name": "FV01_03",
+      "dataType": "Int",
+      "address": "%QW510",
+      "channel": 3,
+      "source": {
+        "sheet": "AQ01-01",
+        "row": 5,
+        "repere": "FV01-03"
+      }
+    }
+  ]
+}

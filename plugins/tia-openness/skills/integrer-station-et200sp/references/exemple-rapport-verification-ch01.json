@@ -1,0 +1,356 @@
+{
+  "skill": "integrer-station-et200sp",
+  "automationCompanion": "0.8.7",
+  "tia": "V21",
+  "archive": "CH01_Source.zap21",
+  "copyProject": "CH01_Essai/Projet_CH01.ap21",
+  "workbook": "CH01_Adresses_API.xlsx",
+  "cpu": "CPU00-01",
+  "table": "IO_CH01",
+  "archiveExtraction": {
+    "tool": "7-Zip",
+    "warning": "Headers Error",
+    "filesExtracted": 179,
+    "projectOpened": true
+  },
+  "existingDevicesVerified": 7,
+  "existingTagsVerified": 28,
+  "addressCheck": {
+    "ok": true,
+    "interfaces_proposees": 1,
+    "plages_proposees": 5,
+    "plages_existantes": 27,
+    "tags_proposes": 39,
+    "conflits": []
+  },
+  "codeScan": {
+    "blocksAttempted": 117,
+    "occurrences": 0,
+    "unreadable": [
+      "SIWAREX_WP52x_ST"
+    ]
+  },
+  "station": {
+    "name": "ET01-01",
+    "ip": "192.168.0.7",
+    "mask": "255.255.255.0",
+    "subnet": "PN/IE_1",
+    "ioSystems": [],
+    "ioConnectionScope": "Rattachement au système IO laissé hors du test selon le périmètre CH01 convenu.",
+    "hardware": [
+      {
+        "name": "ET01-01",
+        "article": "6ES7 155-6AR01-0AN0",
+        "position": 0
+      },
+      {
+        "name": "DI01-01",
+        "article": "6ES7 131-6BH01-0BA0",
+        "position": 1
+      },
+      {
+        "name": "DQ01-01",
+        "article": "6ES7 132-6BH01-0BA0",
+        "position": 2
+      },
+      {
+        "name": "AI01-01",
+        "article": "6ES7 134-6GF00-0AA1",
+        "position": 3
+      },
+      {
+        "name": "AI01-02",
+        "article": "6ES7 134-6GD01-0BA1",
+        "position": 4
+      },
+      {
+        "name": "AQ01-01",
+        "article": "6ES7 135-6HD00-0BA1",
+        "position": 5
+      },
+      {
+        "name": "TERM01",
+        "article": "6ES7 193-6PA00-0AA0",
+        "position": 6
+      }
+    ],
+    "ioRanges": [
+      {
+        "name": "DI01-01",
+        "direction": "Input",
+        "startByte": 500,
+        "lengthBits": 16
+      },
+      {
+        "name": "DQ01-01",
+        "direction": "Output",
+        "startByte": 500,
+        "lengthBits": 16
+      },
+      {
+        "name": "AI01-01",
+        "direction": "Input",
+        "startByte": 504,
+        "lengthBits": 128
+      },
+      {
+        "name": "AI01-02",
+        "direction": "Input",
+        "startByte": 524,
+        "lengthBits": 64
+      },
+      {
+        "name": "AQ01-01",
+        "direction": "Output",
+        "startByte": 504,
+        "lengthBits": 64
+      }
+    ]
+  },
+  "amlImport": {
+    "errors": 0,
+    "warnings": 1
+  },
+  "tagsCreated": 39,
+  "commentsImported": 39,
+  "commentLanguage": "fr-FR",
+  "saved": true,
+  "verifiedAfterReopen": 39,
+  "tags": [
+    {
+      "tag": "ZSO01_01",
+      "address": "%I500.0",
+      "dataType": "Bool",
+      "comment": "Retour position porte DO01-02"
+    },
+    {
+      "tag": "ZSO01_02",
+      "address": "%I500.1",
+      "dataType": "Bool",
+      "comment": "Retour position porte DO01-02"
+    },
+    {
+      "tag": "P01_01_Defaut",
+      "address": "%I500.2",
+      "dataType": "Bool",
+      "comment": "Défaut pompe P01-01"
+    },
+    {
+      "tag": "ZSO_C01_04",
+      "address": "%I500.3",
+      "dataType": "Bool",
+      "comment": "Retour vanne FV01-04"
+    },
+    {
+      "tag": "FV01_01_Defaut",
+      "address": "%I500.4",
+      "dataType": "Bool",
+      "comment": "Defaut Vanne FV01-01"
+    },
+    {
+      "tag": "FV01_02_Defaut",
+      "address": "%I500.5",
+      "dataType": "Bool",
+      "comment": "Defaut Vanne FV01-02"
+    },
+    {
+      "tag": "FV01_03_Defaut",
+      "address": "%I500.6",
+      "dataType": "Bool",
+      "comment": "Defaut Vanne FV01-03"
+    },
+    {
+      "tag": "FV01_01_Limite1",
+      "address": "%I500.7",
+      "dataType": "Bool",
+      "comment": "Defaut limite1  FV01-01"
+    },
+    {
+      "tag": "FV01_02_Limite1",
+      "address": "%I501.0",
+      "dataType": "Bool",
+      "comment": "Defaut limite 1 FV01-02"
+    },
+    {
+      "tag": "FV01_03_Limite1",
+      "address": "%I501.1",
+      "dataType": "Bool",
+      "comment": "Defaut limite1  FV01-03"
+    },
+    {
+      "tag": "FV01_01_Limite2",
+      "address": "%I501.2",
+      "dataType": "Bool",
+      "comment": "Defaut limite2  FV01-01"
+    },
+    {
+      "tag": "FV01_02_Limite2",
+      "address": "%I501.3",
+      "dataType": "Bool",
+      "comment": "Defaut limite 2 FV01-02"
+    },
+    {
+      "tag": "FV01_03_Limite2",
+      "address": "%I501.4",
+      "dataType": "Bool",
+      "comment": "Defaut limite 2 FV01-03"
+    },
+    {
+      "tag": "VER01_01_Pin1",
+      "address": "%Q500.0",
+      "dataType": "Bool",
+      "comment": "LineLight Pin 1"
+    },
+    {
+      "tag": "VER01_01_Pin2",
+      "address": "%Q500.1",
+      "dataType": "Bool",
+      "comment": "LineLight Pin 2"
+    },
+    {
+      "tag": "VER01_01_Pin4",
+      "address": "%Q500.2",
+      "dataType": "Bool",
+      "comment": "LineLight Pin 4"
+    },
+    {
+      "tag": "VER01_01_Pin5",
+      "address": "%Q500.3",
+      "dataType": "Bool",
+      "comment": "LineLight Pin 5"
+    },
+    {
+      "tag": "LED01_01",
+      "address": "%Q500.4",
+      "dataType": "Bool",
+      "comment": "LED intérieur"
+    },
+    {
+      "tag": "LED01_02",
+      "address": "%Q500.5",
+      "dataType": "Bool",
+      "comment": "LED intérieur"
+    },
+    {
+      "tag": "LED01_03",
+      "address": "%Q500.6",
+      "dataType": "Bool",
+      "comment": "LED intérieur"
+    },
+    {
+      "tag": "P01_01_Marche",
+      "address": "%Q500.7",
+      "dataType": "Bool",
+      "comment": "Démarrage pompe"
+    },
+    {
+      "tag": "SV01_03",
+      "address": "%Q501.0",
+      "dataType": "Bool",
+      "comment": "Vanne sonde H2O2 LC"
+    },
+    {
+      "tag": "SV01_04",
+      "address": "%Q501.1",
+      "dataType": "Bool",
+      "comment": "Vanne sonde H2O2 HC"
+    },
+    {
+      "tag": "ZSO_C01_01",
+      "address": "%IW504",
+      "dataType": "Int",
+      "comment": "Retour position Vanne FV01-01"
+    },
+    {
+      "tag": "ZSO_C01_02",
+      "address": "%IW506",
+      "dataType": "Int",
+      "comment": "Retour position Vanne FV01-02"
+    },
+    {
+      "tag": "ZSO_C01_03",
+      "address": "%IW508",
+      "dataType": "Int",
+      "comment": "Retour position Vanne FV01-03"
+    },
+    {
+      "tag": "TT01_01",
+      "address": "%IW510",
+      "dataType": "Int",
+      "comment": "Sonde temperature"
+    },
+    {
+      "tag": "TH01_01",
+      "address": "%IW512",
+      "dataType": "Int",
+      "comment": "Sonde hygrométrie"
+    },
+    {
+      "tag": "SE01_01",
+      "address": "%IW514",
+      "dataType": "Int",
+      "comment": "Sonde vitesse"
+    },
+    {
+      "tag": "PDT01_01",
+      "address": "%IW516",
+      "dataType": "Int",
+      "comment": "Sonde de pression régulation"
+    },
+    {
+      "tag": "PDT01_02",
+      "address": "%IW518",
+      "dataType": "Int",
+      "comment": "Sonde d'affichage "
+    },
+    {
+      "tag": "PDT01_03",
+      "address": "%IW524",
+      "dataType": "Int",
+      "comment": "Sonde pression"
+    },
+    {
+      "tag": "PDT01_04",
+      "address": "%IW526",
+      "dataType": "Int",
+      "comment": "Sonde pression "
+    },
+    {
+      "tag": "AIT01_01",
+      "address": "%IW528",
+      "dataType": "Int",
+      "comment": "Sonde H2O2 LC"
+    },
+    {
+      "tag": "AIT01_02",
+      "address": "%IW530",
+      "dataType": "Int",
+      "comment": "Sonde H2O2 HC"
+    },
+    {
+      "tag": "FA01_01",
+      "address": "%QW504",
+      "dataType": "Int",
+      "comment": "Pilotage ventilateur rejet FA01-01"
+    },
+    {
+      "tag": "FV01_01",
+      "address": "%QW506",
+      "dataType": "Int",
+      "comment": "Pilotage vanne soufflage"
+    },
+    {
+      "tag": "FV01_02",
+      "address": "%QW508",
+      "dataType": "Int",
+      "comment": "Pilotage vanne rejet FV01-02"
+    },
+    {
+      "tag": "FV01_03",
+      "address": "%QW510",
+      "dataType": "Int",
+      "comment": "Pilotage vanne rejet FV01-03"
+    }
+  ],
+  "addressPlan": "exemple-plan-adressage-ch01.json"
+}

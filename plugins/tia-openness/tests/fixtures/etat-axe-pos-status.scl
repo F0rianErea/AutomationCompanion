@@ -1,0 +1,15 @@
+FUNCTION "{{name}}" : Bool
+VAR_INPUT
+    MotEtat : DWord;
+    AttenduEnable : Bool;
+    AttenduError : Bool;
+END_VAR
+VAR_TEMP
+    Etat : "EtatAxe";
+END_VAR
+BEGIN
+{{statusAssignments}}
+
+    #{{name}} := (#Etat.StatusWord.Enable = #AttenduEnable)
+        AND (#Etat.StatusWord.Error = #AttenduError);
+END_FUNCTION
